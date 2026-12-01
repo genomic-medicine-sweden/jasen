@@ -15,6 +15,7 @@ include { quast                                      } from '../modules/nf-core/
 include { samtools_bedcov as samtools_bedcov_ref     } from '../modules/nf-core/samtools/main.nf'
 include { samtools_coverage as samtools_coverage_ref } from '../modules/nf-core/samtools/main.nf'
 include { samtools_index as samtools_index_ref       } from '../modules/nf-core/samtools/main.nf'
+include { samtools_markdup as samtools_markdup_ref   } from '../modules/nf-core/samtools/main.nf'
 include { samtools_sort as samtools_sort_ref         } from '../modules/nf-core/samtools/main.nf'
 include { samtools_stats as samtools_stats_ref       } from '../modules/nf-core/samtools/main.nf'
 
@@ -43,6 +44,12 @@ workflow CALL_QUALITY_CONTROL {
 
     bwa_mem_ref(ch_reads, reference_genome_dir)
 
+    if (params.platform == "illumina") {
+        samtools_markdup_ref(bwa_mem_ref.out.bam).bam.set{ ch_bwa_ref_bam }
+    } else {
+        bwa_mem_ref.out.bam.set{ ch_bwa_ref_bam }
+    }
+
     // qc processing - long read
     if (params.platform == "nanopore") {
         nanoplot(ch_reads)
@@ -57,7 +64,7 @@ workflow CALL_QUALITY_CONTROL {
     samtools_sort_ref(minimap2_align_ref.out.sam)
 
     if (params.reference_genome) {
-        samtools_sort_ref.out.bam.mix(bwa_mem_ref.out.bam).set{ ch_ref_bam }
+        samtools_sort_ref.out.bam.mix(ch_bwa_ref_bam).set{ ch_ref_bam }
         samtools_index_ref(ch_ref_bam).bai.set{ ch_ref_bai }
         ch_ref_bam_bai = ch_ref_bam.join(ch_ref_bai)
         samtools_stats_ref(ch_ref_bam_bai).stats.set{ ch_samtools_stats }
