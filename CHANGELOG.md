@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed the duplicate prodigal training files left in `assets/prodigal_training_files` after cgMLST schema prep; copies from earlier installs can be deleted (#279)
 - Duplicate sample ids and ids with characters other than letters, digits, `.`, `_` and `-`, or outside 3-100 characters, now stop the run at startup (#59)
 - Missing read files and rows with the wrong number of fields now stop the run at startup (#161, #441)
+- Fixed duplicate reads always being reported as 0 for non-TB Illumina samples (#534)
 
 ### Changed
 

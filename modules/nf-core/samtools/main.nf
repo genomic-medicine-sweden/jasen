@@ -56,6 +56,36 @@ process samtools_sort {
     """
 }
 
+process samtools_markdup {
+    tag "${sample_id}"
+    scratch params.scratch
+
+    input:
+    tuple val(sample_id), path(input, stageAs: 'unmarked/*')
+
+    output:
+    tuple val(sample_id), path(output), emit: bam
+    tuple val("${task.process}"), val('samtools'), eval("samtools version | sed '1!d;s/.* //'"), topic: versions, emit: versions_samtools
+
+    when:
+    task.ext.when
+
+    script:
+    output = "${input.baseName}.bam"
+    """
+    samtools collate -@ ${task.cpus} -O -u ${input} \\
+        | samtools fixmate -@ ${task.cpus} -m -u - - \\
+        | samtools sort -@ ${task.cpus} -u - \\
+        | samtools markdup -@ ${task.cpus} - ${output}
+    """
+
+    stub:
+    output = "${input.baseName}.bam"
+    """
+    touch ${output}
+    """
+}
+
 process samtools_index {
     tag "${sample_id}"
     scratch params.scratch
