@@ -29,7 +29,7 @@ workflow CALL_PREPROCESSING {
     check_samplesheet_fields(input_samples)
 
     Channel.fromList(samplesheetToList(input_samples, "${projectDir}/assets/schema_input.json"))
-        .map{ id, seq_platform, sequencing_run, clarity_sample_id, sample_name, read1, read2 ->
+        .map{ id, seq_platform, sequencing_run, clarity_sample_id, sample_name, read1, read2, _group, _species, _assay ->
             [
                 id: id,
                 platform: seq_platform,
