@@ -45,6 +45,15 @@
                 "exists": true,
                 "pattern": "^\\S+\\.f(ast)?q(\\.gz)?$",
                 "errorMessage": "read2 must be an existing fastq file (.fq, .fastq, .fq.gz or .fastq.gz) without spaces in the path"
+            },
+            "group": {
+                "type": "string"
+            },
+            "species": {
+                "type": "string"
+            },
+            "assay": {
+                "type": "string"
             }
         },
         "required": ["id", "platform", "sequencing_run", "read1"]

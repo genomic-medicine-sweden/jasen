@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Added samplesheet validation with the `nf-schema` plugin (#441)
+- Added the optional `group`, `species` and `assay` samplesheet columns, which the pipeline ignores (#538)
 
 ### Fixed
 
