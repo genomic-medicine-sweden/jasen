@@ -250,8 +250,8 @@ POINTFINDER_VERSION := 4.1.1
 VIRULENCEFINDER_VERSION := 2.0.1
 SEROTYPEFINDER_VERSION := 1.1.0
 PLASMIDFINDER_DB_VERSION := 2.2.0
-# Must match the tb-profiler container version in containers/Makefile (618cf0ff requires tb-profiler 6.7.0; 4907915 pairs with 6.3.0)
-TBDB_COMMIT := 4907915526b52ac2f20f1324613f5d4dc951e0bd
+# Must match the tb-profiler container version in containers/Makefile (52745ee is the WHO catalogue v3 branch and requires tb-profiler 7.x)
+TBDB_COMMIT := 52745ee7aa12021d4db5b8166f4ccdebcf482d2e
 TBDB_URL := https://github.com/jodyphelan/tbdb.git
 
 download_databases: download_resfinder_db \
@@ -1122,7 +1122,7 @@ mtuberculosis_all: mtuberculosis_download_reference \
 	mtuberculosis_faidx_reference \
 	mtuberculosis_bwaidx_reference \
 	mtuberculosis_minimap2idx_reference \
-	mtuberculosis_converged_who_fohm_tbdb \
+	mtuberculosis_who_v3_tbdb \
 	mtuberculosis_bgzip_bed \
 	mtuberculosis_index_bed
 
@@ -1162,28 +1162,28 @@ $(MTUBE_GENOMES_DIR)/$(MTUBE_REFSEQ_ACC).mmi: $(MTUBE_GENOMES_DIR)/$(MTUBE_REFSE
 		minimap2 -d $@ $< |& tee -a $(INSTALL_LOG)
 
 
-mtuberculosis_converged_who_fohm_tbdb: $(MTUBE_TBDB_DIR)/converged_who_fohm_tbdb.variables.json
+mtuberculosis_who_v3_tbdb: $(MTUBE_TBDB_DIR)/who_v3/variables.json
 
-$(MTUBE_TBDB_DIR)/converged_who_fohm_tbdb.variables.json: download_tbdb $(MTUBE_TB_INFO_DIR)/csv/converged_who_fohm_tbdb.csv
-	$(call log_message,"Creating WHO FoHM TBDB ...")
+$(MTUBE_TBDB_DIR)/who_v3/variables.json: download_tbdb $(MTUBE_GENOMES_DIR)/$(MTUBE_REFSEQ_ACC).fasta
+	$(call log_message,"Creating WHO v3 TBDB ...")
 	cd $(MTUBE_TBDB_DIR) \
-	&& cp $(MTUBE_TB_INFO_DIR)/csv/converged_who_fohm_tbdb.csv $(MTUBE_TBDB_DIR) \
 	&& apptainer exec $(BIND_ARGS) $(CONTAINERS_DIR)/tb-profiler.sif \
-		tb-profiler create_db --prefix converged_who_fohm_tbdb --dir $(MTUBE_TBDB_DIR) \
-		--match_ref $(MTUBE_GENOMES_DIR)/GCF_000195955.2.fasta --csv converged_who_fohm_tbdb.csv |& tee -a $(INSTALL_LOG)
+		tb-profiler create_db --prefix who_v3 --dir $(MTUBE_TBDB_DIR) \
+		--match_ref $(MTUBE_GENOMES_DIR)/$(MTUBE_REFSEQ_ACC).fasta \
+		--create_index |& tee -a $(INSTALL_LOG)
 
-mtuberculosis_bgzip_bed: $(MTUBE_TBDB_DIR)/converged_who_fohm_tbdb.bed.gz
+mtuberculosis_bgzip_bed: $(MTUBE_TBDB_DIR)/who_v3/genes.bed.gz
 
-$(MTUBE_TBDB_DIR)/converged_who_fohm_tbdb.bed.gz: $(MTUBE_TBDB_DIR)/converged_who_fohm_tbdb.bed
-	$(call log_message,"Bgzipping converged WHO + FoHM + TBDB bed file ...")
-	cd $(MTUBE_TBDB_DIR) \
-	&& apptainer exec $(BIND_ARGS) $(CONTAINERS_DIR)/htslib.sif bgzip $$(basename $<) -o converged_who_fohm_tbdb.bed.gz |& tee -a $(INSTALL_LOG)
+$(MTUBE_TBDB_DIR)/who_v3/genes.bed.gz: $(MTUBE_TBDB_DIR)/who_v3/variables.json
+	$(call log_message,"Bgzipping WHO v3 TBDB genes bed file ...")
+	cd $(MTUBE_TBDB_DIR)/who_v3 \
+	&& apptainer exec $(BIND_ARGS) $(CONTAINERS_DIR)/htslib.sif bgzip --keep genes.bed -o genes.bed.gz |& tee -a $(INSTALL_LOG)
 
-mtuberculosis_index_bed: $(MTUBE_TBDB_DIR)/converged_who_fohm_tbdb.bed.gz.tbi
+mtuberculosis_index_bed: $(MTUBE_TBDB_DIR)/who_v3/genes.bed.gz.tbi
 
-$(MTUBE_TBDB_DIR)/converged_who_fohm_tbdb.bed.gz.tbi: $(MTUBE_TBDB_DIR)/converged_who_fohm_tbdb.bed.gz
-	$(call log_message,"Indexing converged WHO + FoHM + TBDB bgzipped bed file ...")
-	cd $(MTUBE_TBDB_DIR) \
+$(MTUBE_TBDB_DIR)/who_v3/genes.bed.gz.tbi: $(MTUBE_TBDB_DIR)/who_v3/genes.bed.gz
+	$(call log_message,"Indexing WHO v3 TBDB bgzipped genes bed file ...")
+	cd $(MTUBE_TBDB_DIR)/who_v3 \
 	&& apptainer exec $(BIND_ARGS) $(CONTAINERS_DIR)/htslib.sif tabix -p bed $$(basename $<) |& tee -a $(INSTALL_LOG)
 
 # ==============================================================================
