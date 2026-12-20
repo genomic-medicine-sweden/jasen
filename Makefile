@@ -252,6 +252,7 @@ SEROTYPEFINDER_VERSION := 1.1.0
 PLASMIDFINDER_DB_VERSION := 2.2.0
 # Must match the tb-profiler container version in containers/Makefile (618cf0ff requires tb-profiler 6.7.0; 4907915 pairs with 6.3.0)
 TBDB_COMMIT := 4907915526b52ac2f20f1324613f5d4dc951e0bd
+TBDB_URL := https://github.com/jodyphelan/tbdb.git
 
 download_databases: download_resfinder_db \
 	download_pointfinder_db \
@@ -320,16 +321,13 @@ $(ASSETS_DIR)/plasmidfinder_db/VERSION:
 download_tbdb: $(ASSETS_DIR)/tbdb/variables.json
 
 $(ASSETS_DIR)/tbdb/variables.json:
-	$(call log_message,"Downloading TBDB commit $(TBDB_COMMIT)...")
-	mkdir -p $(ASSETS_DIR) \
-	&& cd $(ASSETS_DIR) \
-	&& wget https://github.com/jodyphelan/tbdb/archive/$(TBDB_COMMIT).tar.gz \
-		-O tbdb.tar.gz \
-		--no-verbose \
-		--no-check-certificate \
-	&& tar -xzf tbdb.tar.gz \
-	&& mv tbdb-$(TBDB_COMMIT) tbdb \
-	&& rm tbdb.tar.gz |& tee -a $(INSTALL_LOG)
+	$(call log_message,"Fetching TBDB commit $(TBDB_COMMIT)...")
+	mkdir -p $(ASSETS_DIR)/tbdb \
+	&& cd $(ASSETS_DIR)/tbdb \
+	&& git init -q . \
+	&& { git remote get-url origin >/dev/null 2>&1 || git remote add origin $(TBDB_URL); } \
+	&& git fetch -q --depth 1 origin $(TBDB_COMMIT) \
+	&& git checkout -q --detach FETCH_HEAD |& tee -a $(INSTALL_LOG)
 
 # ==============================================================================
 # Update databases

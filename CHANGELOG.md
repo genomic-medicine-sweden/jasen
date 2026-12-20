@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `download_tbdb` now makes a shallow git checkout of tbdb instead of unpacking a release tarball, so `create_db` records the catalogue commit and date in every result; its own `--db_commit` and `--db_date` flags are accepted but never read (#533)
+
 ## [1.5.0]
 
 ### Added
