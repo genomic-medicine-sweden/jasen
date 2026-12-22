@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Upgraded TB-Profiler to 7.0.1 and moved the *M. tuberculosis* catalogue to WHO v3 (tbdb `52745ee`), replacing the converged WHO v2 + FoHM + tbdb database. Drug calls now carry high and low resistance levels, and the 23 FoHM-only variants (all Uncertain significance, mostly pncA) are no longer reported (#533)
+- The TB-Profiler database is now a directory, so `tbdb` points at `assets/tbdb/who_v3` and `tbdb_bed` at `who_v3/genes.bed.gz` instead of the old `converged_who_fohm_tbdb.*` files (#533)
+- `download_tbdb` now makes a shallow git checkout of tbdb instead of unpacking a release tarball, so `create_db` records the catalogue commit and date in every result; its own `--db_commit` and `--db_date` flags are accepted but never read (#533)
+
 ## [1.5.0]
 
 ### Added
