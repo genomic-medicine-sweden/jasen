@@ -359,14 +359,14 @@ GAMBIT_DIR := $(ASSETS_DIR)/gambit_db
 download_gambit_gs: $(GAMBIT_DIR)/gambit-refseq-curated-1.0.gs
 
 $(GAMBIT_DIR)/gambit-refseq-curated-1.0.gs:
-	$(call log_message,"Starting download of Hostile human index")
+	$(call log_message,"Starting download of GAMBIT signatures")
 	mkdir -p $(GAMBIT_DIR)
 	$(call download,https://storage.googleapis.com/jlumpe-gambit/public/databases/refseq-curated/1.0/gambit-refseq-curated-1.0.gs,$@,test -s)
 
 download_gambit_gdb: $(GAMBIT_DIR)/gambit-refseq-curated-1.0.gdb
 
 $(GAMBIT_DIR)/gambit-refseq-curated-1.0.gdb:
-	$(call log_message,"Starting download of Hostile human index")
+	$(call log_message,"Starting download of GAMBIT genome database")
 	mkdir -p $(GAMBIT_DIR)
 	$(call download,https://storage.googleapis.com/jlumpe-gambit/public/databases/refseq-curated/1.0/gambit-refseq-curated-1.0.gdb,$@,test -s)
 
