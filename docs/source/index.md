@@ -36,6 +36,7 @@ overview
 install
 update
 usage
+compatibility
 issues
 ```
 
