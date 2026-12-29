@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added a compatibility page to the docs with the Bonsai, bonsai-sdk and bonsai-prp versions each release works with (#543)
+
 ### Fixed
 
 ### Changed
