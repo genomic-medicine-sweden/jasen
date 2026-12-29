@@ -156,6 +156,9 @@ PRODIGAL_TRAINING_DIR := $(ASSETS_DIR)/prodigal_training_files
 # after use.
 # Note: .INTERMEDIATE is a GNU Make built-in special target that marks files
 # as intermediate, allowing Make to delete them after they are no longer needed.
+# .DELETE_ON_ERROR makes Make remove a target whose recipe failed, so a
+# half-written file is not left behind as if it were finished.
+.DELETE_ON_ERROR:
 .INTERMEDIATE: $(PRODIGAL_TRAINING_DIR)/Staphylococcus_aureus.trn \
 	$(PRODIGAL_TRAINING_DIR)/Escherichia_coli.trn \
 	$(PRODIGAL_TRAINING_DIR)/Streptococcus_pyogenes.trn
@@ -171,6 +174,19 @@ define log_message
 	@echo "--------------------------------------------------------------------------------" | tee -a $(INSTALL_LOG);
 	@echo "$$(date "+%Y-%m-%d %H:%M:%S"): $1" | tee -a $(INSTALL_LOG);
 	@echo "--------------------------------------------------------------------------------" | tee -a $(INSTALL_LOG);
+endef
+
+WGET_OPTS := --no-verbose --no-check-certificate --tries=3 --timeout=60
+
+# Downloads are written to <file>.part and only moved into place once the check
+# passes, so a bad download leaves no target behind for make to treat as done.
+# $1 url, $2 target file, $3 check command run on the downloaded file
+define download
+	@set -o pipefail \
+	&& wget "$1" -O "$2.part" $(WGET_OPTS) |& tee -a $(INSTALL_LOG) \
+	&& $3 "$2.part" >> $(INSTALL_LOG) 2>&1 \
+	&& mv "$2.part" "$2" \
+	|| { echo "Download failed, $2 not written: $1" |& tee -a $(INSTALL_LOG); unlink "$2.part" 2> /dev/null; exit 1; }
 endef
 
 # ==============================================================================
@@ -321,12 +337,9 @@ download_tbdb: $(ASSETS_DIR)/tbdb/variables.json
 
 $(ASSETS_DIR)/tbdb/variables.json:
 	$(call log_message,"Downloading TBDB commit $(TBDB_COMMIT)...")
-	mkdir -p $(ASSETS_DIR) \
-	&& cd $(ASSETS_DIR) \
-	&& wget https://github.com/jodyphelan/tbdb/archive/$(TBDB_COMMIT).tar.gz \
-		-O tbdb.tar.gz \
-		--no-verbose \
-		--no-check-certificate \
+	mkdir -p $(ASSETS_DIR)
+	$(call download,https://github.com/jodyphelan/tbdb/archive/$(TBDB_COMMIT).tar.gz,$(ASSETS_DIR)/tbdb.tar.gz,tar -tzf)
+	cd $(ASSETS_DIR) \
 	&& tar -xzf tbdb.tar.gz \
 	&& mv tbdb-$(TBDB_COMMIT) tbdb \
 	&& rm tbdb.tar.gz |& tee -a $(INSTALL_LOG)
@@ -347,23 +360,15 @@ download_gambit_gs: $(GAMBIT_DIR)/gambit-refseq-curated-1.0.gs
 
 $(GAMBIT_DIR)/gambit-refseq-curated-1.0.gs:
 	$(call log_message,"Starting download of Hostile human index")
-	mkdir -p $(GAMBIT_DIR) \
-	&& cd $(GAMBIT_DIR) \
-	&& wget https://storage.googleapis.com/jlumpe-gambit/public/databases/refseq-curated/1.0/gambit-refseq-curated-1.0.gs \
-		-O $@ \
-		--no-verbose \
-		--no-check-certificate |& tee -a $(INSTALL_LOG)
+	mkdir -p $(GAMBIT_DIR)
+	$(call download,https://storage.googleapis.com/jlumpe-gambit/public/databases/refseq-curated/1.0/gambit-refseq-curated-1.0.gs,$@,test -s)
 
 download_gambit_gdb: $(GAMBIT_DIR)/gambit-refseq-curated-1.0.gdb
 
 $(GAMBIT_DIR)/gambit-refseq-curated-1.0.gdb:
 	$(call log_message,"Starting download of Hostile human index")
-	mkdir -p $(GAMBIT_DIR) \
-	&& cd $(GAMBIT_DIR) \
-	&& wget https://storage.googleapis.com/jlumpe-gambit/public/databases/refseq-curated/1.0/gambit-refseq-curated-1.0.gdb \
-		-O $@ \
-		--no-verbose \
-		--no-check-certificate |& tee -a $(INSTALL_LOG)
+	mkdir -p $(GAMBIT_DIR)
+	$(call download,https://storage.googleapis.com/jlumpe-gambit/public/databases/refseq-curated/1.0/gambit-refseq-curated-1.0.gdb,$@,test -s)
 
 update_hostile_db: download_minimap2_index_genome \
 	download_bowtie2_genome_index
@@ -373,23 +378,16 @@ download_minimap2_index_genome: $(HOSTILE_DIR)/human-t2t-hla.fa.gz
 
 $(HOSTILE_DIR)/human-t2t-hla.fa.gz:
 	$(call log_message,"Starting download of Hostile human index")
-	mkdir -p $(HOSTILE_DIR) \
-	&& cd $(HOSTILE_DIR) \
-	&& wget https://objectstorage.uk-london-1.oraclecloud.com/n/lrbvkel2wjot/b/human-genome-bucket/o/human-t2t-hla.fa.gz \
-		-O $@ \
-		--no-verbose \
-		--no-check-certificate |& tee -a $(INSTALL_LOG)
+	mkdir -p $(HOSTILE_DIR)
+	$(call download,https://objectstorage.uk-london-1.oraclecloud.com/n/lrbvkel2wjot/b/human-genome-bucket/o/human-t2t-hla.fa.gz,$@,gzip -t)
 
 download_bowtie2_genome_index: $(HOSTILE_DIR)/human-t2t-hla.1.bt2
 
 $(HOSTILE_DIR)/human-t2t-hla.1.bt2:
 	$(call log_message,"Starting download of Hostile human index")
-	mkdir -p $(HOSTILE_DIR) \
-	&& cd $(HOSTILE_DIR) \
-	&& wget https://objectstorage.uk-london-1.oraclecloud.com/n/lrbvkel2wjot/b/human-genome-bucket/o/human-t2t-hla.tar \
-		-O human-t2t-hla.tar \
-		--no-verbose \
-		--no-check-certificate \
+	mkdir -p $(HOSTILE_DIR)
+	$(call download,https://objectstorage.uk-london-1.oraclecloud.com/n/lrbvkel2wjot/b/human-genome-bucket/o/human-t2t-hla.tar,$(HOSTILE_DIR)/human-t2t-hla.tar,tar -tf)
+	cd $(HOSTILE_DIR) \
 	&& tar -xvf human-t2t-hla.tar \
 	&& rm human-t2t-hla.tar |& tee -a $(INSTALL_LOG)
 
@@ -404,10 +402,8 @@ EMMTYPER_DB_DIR := $(ASSETS_DIR)/emmtyper_db
 
 download_emmtyper_fasta:
 	$(call log_message,"downloading unprocessed emmtyper database ...")
-	mkdir -p $(EMMTYPER_DB_DIR) \
-	&& cd $(EMMTYPER_DB_DIR) \
-	&& wget --no-check-certificate -O $(EMMTYPER_DB_DIR)/alltrimmed.fasta \
-		https://ftp.cdc.gov/pub/infectious_diseases/biotech/tsemm/alltrimmed.tfa |& tee -a $(INSTALL_LOG)
+	mkdir -p $(EMMTYPER_DB_DIR)
+	$(call download,https://ftp.cdc.gov/pub/infectious_diseases/biotech/tsemm/alltrimmed.tfa,$(EMMTYPER_DB_DIR)/alltrimmed.fasta,grep -q "^>")
 
 clean_emmtyper_fasta_headers:
 	$(call log_message,"Cleaning emmtyper db headers ...")
@@ -694,24 +690,16 @@ $(SAUR_GENOMES_DIR)/$(SAUR_REFSEQ_ACC).mmi: $(SAUR_GENOMES_DIR)/$(SAUR_REFSEQ_AC
 
 $(PRODIGAL_TRAINING_DIR)/Staphylococcus_aureus.trn:
 	$(call log_message,"Downloading S. aureus prodigal training file ...")
-	mkdir -p $(PRODIGAL_TRAINING_DIR) \
-	&& cd $(PRODIGAL_TRAINING_DIR) \
-	&& wget https://raw.githubusercontent.com/B-UMMI/chewBBACA/master/CHEWBBACA/prodigal_training_files/Staphylococcus_aureus.trn \
-		-O $@ \
-		--no-verbose \
-		--no-check-certificate |& tee -a $(INSTALL_LOG)
+	mkdir -p $(PRODIGAL_TRAINING_DIR)
+	$(call download,https://raw.githubusercontent.com/B-UMMI/chewBBACA/master/CHEWBBACA/prodigal_training_files/Staphylococcus_aureus.trn,$@,test -s)
 
 
 saureus_download_cgmlst_schema: $(SAUR_CGMLST_DIR)/alleles/cgmlst_schema_Saureus_141106.zip
 
 $(SAUR_CGMLST_DIR)/alleles/cgmlst_schema_Saureus_141106.zip:
 	$(call log_message,"Downloading S. aureus cgMLST schema ...")
-	mkdir -p $(SAUR_CGMLST_DIR)/alleles &> /dev/null \
-	&& cd $(SAUR_CGMLST_DIR)/alleles \
-	&& wget https://www.cgmlst.org/ncs/schema/141106/alleles \
-		-O $@ \
-		--no-verbose \
-		--no-check-certificate |& tee -a $(INSTALL_LOG)
+	mkdir -p $(SAUR_CGMLST_DIR)/alleles &> /dev/null
+	$(call download,https://www.cgmlst.org/ncs/schema/141106/alleles,$@,unzip -t)
 
 
 saureus_unpack_cgmlst_schema: $(SAUR_CGMLST_DIR)/alleles/unpacking.done
@@ -824,12 +812,8 @@ ecoli_download_cgmlst_schema: $(ECOLI_CGMLST_DIR)/alleles/cgmlst_schema_Ecoli_50
 
 $(ECOLI_CGMLST_DIR)/alleles/cgmlst_schema_Ecoli_5064703.zip:
 	$(call log_message,"Downloading E. coli cgMLST schema ...")
-	mkdir -p $(ECOLI_CGMLST_DIR)/alleles &> /dev/null \
-	&& cd $(ECOLI_CGMLST_DIR)/alleles \
-	&& wget https://www.cgmlst.org/ncs/schema/5064703/alleles \
-		-O $$(basename $@) \
-		--no-verbose \
-		--no-check-certificate |& tee -a $(INSTALL_LOG)
+	mkdir -p $(ECOLI_CGMLST_DIR)/alleles &> /dev/null
+	$(call download,https://www.cgmlst.org/ncs/schema/5064703/alleles,$@,unzip -t)
 
 
 # Unpack Ecoli cgmlst schema
@@ -1026,12 +1010,8 @@ spyogenes_download_cgmlst_schema: $(SPYO_CGMLST_DIR)/alleles/cgmlst_schema_Spyog
 
 $(SPYO_CGMLST_DIR)/alleles/cgmlst_schema_Spyogenes_30585223.zip:
 	$(call log_message,"Downloading S. pyogenes cgMLST schema ...")
-	mkdir -p $(SPYO_CGMLST_DIR)/alleles \
-	&& cd $(SPYO_CGMLST_DIR)/alleles \
-	&& wget https://www.cgmlst.org/ncs/schema/30585223/alleles \
-		-O $$(basename $@) \
-		--no-verbose \
-		--no-check-certificate |& tee -a $(INSTALL_LOG)
+	mkdir -p $(SPYO_CGMLST_DIR)/alleles
+	$(call download,https://www.cgmlst.org/ncs/schema/30585223/alleles,$@,unzip -t)
 
 
 spyogenes_unpack_cgmlst_schema: $(SPYO_CGMLST_DIR)/alleles/unpacking.done
@@ -1077,14 +1057,15 @@ streptococcus_download_cgmlst_schema: $(STREP_CGMLST_DIR)/alleles/index.html
 
 $(STREP_CGMLST_DIR)/alleles/index.html:
 	$(call log_message,"Downloading Streptococcus cgMLST schema ...")
-	mkdir -p $(STREP_CGMLST_DIR)/alleles \
+	mkdir -p $(STREP_CGMLST_DIR)/alleles
+	set -o pipefail \
 	&& cd $(STREP_CGMLST_DIR)/alleles \
 	&& wget -r https://enterobase.warwick.ac.uk/schemes/Streptococcus.cgMLSTv1/ \
 		-np \
 		-nH \
 		--cut-dirs 2 \
-		--no-verbose \
-		--no-check-certificate |& tee -a $(INSTALL_LOG)
+		$(WGET_OPTS) |& tee -a $(INSTALL_LOG) \
+	&& ls *.gz &> /dev/null
 
 streptococcus_unpack_cgmlst_schema: $(STREP_CGMLST_DIR)/alleles/unpacking.done
 

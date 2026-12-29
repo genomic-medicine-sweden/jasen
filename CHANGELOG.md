@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Downloaded files are now checked before make marks them done, so a bad download is retried on the next run instead of breaking a later step (#546)
+
 ### Changed
 
 ## [1.5.0]
