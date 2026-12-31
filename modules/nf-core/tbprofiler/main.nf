@@ -30,7 +30,7 @@ process tbprofiler {
       --prefix ${sample_id}
 
     cp results/${sample_id}.results.json ${output}
-    cp vcf/${sample_id}.targets.vcf.gz ${vcf_output}
+    cp vcf/${sample_id}.vcf.gz ${vcf_output}
     cp bam/${sample_id}.bam ${bam_output}
     cp bam/${sample_id}.bam.bai ${bai_output}
     """
