@@ -200,6 +200,7 @@ update_organisms: saureus_all \
 	ecoli_all \
 	klebsiella_all \
 	mtuberculosis_all \
+	ntm_all \
 	spyogenes_all \
 	streptococcus_all
 
@@ -1187,6 +1188,29 @@ $(MTUBE_TBDB_DIR)/converged_who_fohm_tbdb.bed.gz.tbi: $(MTUBE_TBDB_DIR)/converge
 	$(call log_message,"Indexing converged WHO + FoHM + TBDB bgzipped bed file ...")
 	cd $(MTUBE_TBDB_DIR) \
 	&& apptainer exec $(BIND_ARGS) $(CONTAINERS_DIR)/htslib.sif tabix -p bed $$(basename $<) |& tee -a $(INSTALL_LOG)
+
+# -----------------------------
+# Nontuberculous mycobacteria
+# -----------------------------
+
+NTM_DB_DIR := $(ASSETS_DIR)/ntm_db
+NTM_DB_COMMIT := 9ea183c820dd5cdcd49e23ca2f14b9630dfb02fb
+
+ntm_all: ntm_build_db
+
+ntm_build_db: $(NTM_DB_DIR)/build.done
+
+$(NTM_DB_DIR)/build.done:
+	$(call log_message,"Building NTM-Profiler database from ntm-db commit $(NTM_DB_COMMIT) ...")
+	mkdir -p $(ASSETS_DIR) \
+	&& cd $(ASSETS_DIR) \
+	&& rm -rf ntm-db \
+	&& apptainer exec $(BIND_ARGS) $(CONTAINERS_DIR)/ntm-profiler.sif \
+		ntm-profiler update_db --db_dir $(NTM_DB_DIR) --commit $(NTM_DB_COMMIT) \
+	&& apptainer exec $(BIND_ARGS) $(CONTAINERS_DIR)/ntm-profiler.sif \
+		bash -c 'set -e; for ref in $(NTM_DB_DIR)/*/genome.fasta; do samtools faidx $$ref; bwa index $$ref; done' \
+	&& rm -rf ntm-db \
+	&& echo $$(date "+%Y%m%d %H:%M:%S")": Done building NTM-Profiler database" > $@
 
 # ==============================================================================
 # Perform checks

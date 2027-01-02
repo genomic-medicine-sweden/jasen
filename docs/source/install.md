@@ -96,15 +96,19 @@ Directories outside the repository also have to be mounted into the containers, 
 
 ### Species-specific installation
 
-The following species are able be installed independently as to save time and disk usage:
- * saureus
- * ecoli
- * klebsiella
- * mtuberculosis
+Each species can be installed independently, to save time and disk usage. Which rule to run depends on the profile the samples are run with:
+
+| `-profile` | Make rule |
+| --- | --- |
+| `staphylococcus_aureus`, `staphylococcus` | `saureus_all` |
+| `escherichia_coli` | `ecoli_all` |
+| `klebsiella` | `klebsiella_all` |
+| `mycobacterium_tuberculosis` | `mtuberculosis_all` |
+| `nontuberculous_mycobacteria` | `ntm_all` |
+| `streptococcus_pyogenes` | `spyogenes_all` |
+| `streptococcus` | `streptococcus_all` |
 
 This is done by executing the following:
-
-**NOTE**: `spyogenes` & `streptococcus` don't have any specific installation requirements, so `make update_databases` should suffice.
 
 ```bash
 ORG="saureus"
