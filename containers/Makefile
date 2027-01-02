@@ -47,6 +47,7 @@ remote_containers := ncbi-amrfinderplus.sif \
 					mlst.sif \
 					mykrobe.sif \
 					nanoplot.sif \
+					ntm-profiler.sif \
 					perl-json.sif \
 					plasmidfinder.sif \
 					prodigal.sif \
@@ -96,6 +97,7 @@ URL_minimap2 := https://depot.galaxyproject.org/singularity/minimap2:2.30--h577a
 URL_mlst := https://depot.galaxyproject.org/singularity/mlst:2.23.0--hdfd78af_1
 URL_mykrobe := https://depot.galaxyproject.org/singularity/mykrobe:0.12.2--py39h70e0db4_0
 URL_nanoplot := https://depot.galaxyproject.org/singularity/nanoplot:1.46.2--pyhdfd78af_0
+URL_ntm-profiler := https://depot.galaxyproject.org/singularity/ntm-profiler:0.8.2--pyhdfd78af_0
 URL_perl-json := https://depot.galaxyproject.org/singularity/perl-json:4.10--pl5321hdfd78af_0
 URL_plasmidfinder := https://depot.galaxyproject.org/singularity/plasmidfinder:2.1.6--py314hdfd78af_2
 URL_prodigal := https://depot.galaxyproject.org/singularity/prodigal:2.6.3--h7b50bb2_10

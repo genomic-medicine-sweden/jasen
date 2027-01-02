@@ -104,6 +104,7 @@ Each species can be installed independently, to save time and disk usage. Which 
 | `escherichia_coli` | `ecoli_all` |
 | `klebsiella` | `klebsiella_all` |
 | `mycobacterium_tuberculosis` | `mtuberculosis_all` |
+| `nontuberculous_mycobacteria` | `ntm_all` |
 | `streptococcus_pyogenes` | `spyogenes_all` |
 | `streptococcus` | `streptococcus_all` |
 

@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added the `nontuberculous_mycobacteria` profile and workflow, which runs NTM-Profiler 0.8.2 on reads. The result is published but not in the manifest yet (#463)
+- Added `ntm_all` to the Makefile, which builds the NTM-Profiler database from a pinned ntm-db commit (#463)
+
 ### Fixed
 
 - Documented the make rule for every species profile. The docs said `spyogenes` and `streptococcus` need nothing beyond `make update_databases`, which leaves them without a cgMLST schema
