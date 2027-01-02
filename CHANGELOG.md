@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Documented the make rule for every species profile. The docs said `spyogenes` and `streptococcus` need nothing beyond `make update_databases`, which leaves them without a cgMLST schema
+
 ### Changed
 
 ## [1.5.0]
